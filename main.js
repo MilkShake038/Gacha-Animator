@@ -3,14 +3,16 @@ import { S, THEMES, images, uid, selected, onChange, onTime, emit, snapshot, und
 import './canvas-animator.js';
 import { zoomAt, resetView } from './canvas-animator.js';
 import { initTimeline, seek, stop } from './timeline.js';
-import { saveProjectJSON, recordWebM } from './exporter.js';
+import { supportedFormats, recordVideo, saveProjectJSON } from './exporter.js';
+import { initHome, saveToBrowser } from './home.js';
 
 const $ = id => document.getElementById(id);
 
 // ---- Themes (saved in localStorage) ----
 $('themeSel').innerHTML = THEMES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
-function setTheme(t) { document.documentElement.dataset.theme = t; $('themeSel').value = t; try { localStorage.setItem('gacha-theme', t); } catch {} emit(); }
-$('themeSel').onchange = e => setTheme(e.target.value);
+$('homeTheme').innerHTML = $('themeSel').innerHTML;
+function setTheme(t) { document.documentElement.dataset.theme = t; $('themeSel').value = t; $('homeTheme').value = t; try { localStorage.setItem('gacha-theme', t); } catch {} emit(); }
+$('themeSel').onchange = $('homeTheme').onchange = e => setTheme(e.target.value);
 let saved = 'light'; try { saved = localStorage.getItem('gacha-theme') || 'light'; } catch {}
 
 // ---- Layers panel ----
@@ -111,11 +113,19 @@ document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
 // ---- Top bar, canvas toolbar, modals ----
 $('projName').oninput = e => S.project.name = e.target.value;
 $('btnUndo').onclick = undo; $('btnRedo').onclick = redo;
-$('btnSave').onclick = saveProjectJSON;
+const saveMenu = $('saveMenu');
+$('btnSave').onclick = e => { e.stopPropagation(); saveMenu.hidden = !saveMenu.hidden; };
+addEventListener('click', () => saveMenu.hidden = true);          // click anywhere else closes it
+$('saveBrowser').onclick = async () => {
+  await saveToBrowser(); const b = $('btnSave'); b.textContent = '✅ Saved';
+  setTimeout(() => b.textContent = '💾 Save ▾', 1500);
+};
+$('saveDevice').onclick = () => openExport();
 $('btnLoad').onclick = () => $('fileLoad').click();
 $('fileLoad').onchange = async e => {
   try { await setProject(JSON.parse(await e.target.files[0].text())); } catch { alert('That file is not a valid Gacha Animator project.'); }
-  e.target.value = '';
+  e.target.value = ''
+  try { await setProject(JSON.parse(await e.target.files[0].text())); S.projectId = null; } catch { ... };
 };
 $('btnPivot').onclick = e => { S.pivotMode = !S.pivotMode; e.target.classList.toggle('on', S.pivotMode); $('stage').style.cursor = S.pivotMode ? 'crosshair' : ''; emit(); };
 $('pivAnim').onchange = e => S.pivotAnim = e.target.checked;
@@ -123,14 +133,23 @@ $('btnOnion').onclick = e => { S.onion = !S.onion; e.target.classList.toggle('on
 $('btnGrid').onclick = e => { S.grid = !S.grid; e.target.classList.toggle('on', S.grid); emit(); };
 $('btnZoomIn').onclick = () => zoomAt(1.2); $('btnZoomOut').onclick = () => zoomAt(1 / 1.2); $('btnZoomReset').onclick = resetView;
 $('btnGuide').onclick = () => $('guideDlg').showModal();
-$('btnExport').onclick = () => { $('expLen').value = S.project.duration; $('expStatus').textContent = ''; $('exportDlg').showModal(); };
 $('expClose').onclick = () => $('exportDlg').close();
+function openExport() {
+  const fmts = supportedFormats();
+  $('expFmt').innerHTML = fmts.map(f => `<option value="${f[0]}" data-ext="${f[2]}">${f[1]}</option>`).join('')
+    + '<option value="json">Project JSON backup</option>';
+  $('expQual').disabled = false; $('expLen').value = S.project.duration;
+  $('expStatus').textContent = fmts.length ? '' : 'This browser can’t record video, so only the JSON backup is available.';
+  $('exportDlg').showModal();
+}
+$('btnExport').onclick = openExport;
+$('expFmt').onchange = () => $('expQual').disabled = $('expFmt').value === 'json';
 $('expStart').onclick = async () => {
-  const fmt = document.querySelector('[name=fmt]:checked').value, st = $('expStatus');
-  if (fmt === 'json') { saveProjectJSON(); st.textContent = 'Project JSON saved.'; return; }
+  const o = $('expFmt').selectedOptions[0], st = $('expStatus'); if (!o) return;
+  if (o.value === 'json') { saveProjectJSON(); st.textContent = 'Project JSON saved.'; return; }
   const secs = Math.min(90, Math.max(1, +$('expLen').value || 5));
   stop(); $('expStart').disabled = true; $('expBar').hidden = false;
-  try { await recordWebM(secs, m => st.textContent = m, v => $('expBar').value = v); }
+  try { await recordVideo({ seconds: secs, mime: o.value, ext: o.dataset.ext, quality: $('expQual').value }, m => st.textContent = m, v => $('expBar').value = v); }
   catch (err) { st.textContent = '⚠️ ' + err.message; }
   $('expStart').disabled = false; $('expBar').hidden = true;
 };
@@ -145,3 +164,4 @@ addEventListener('keydown', e => {
 });
 
 initTimeline(); setTheme(saved);
+initHome({ openExport });
