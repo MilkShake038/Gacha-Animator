@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gacha Animator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- TOP BAR -->
+<header id="topbar">
+  <strong class="brand">🎬 Gacha Animator</strong>
+  <input id="projName" value="Untitled Rig" aria-label="Project name">
+  <button id="btnSave">💾 Save</button>
+  <button id="btnLoad">📂 Load</button><input id="fileLoad" type="file" accept=".json" hidden>
+  <button id="btnUndo" title="Undo (Ctrl+Z)">↩️</button><button id="btnRedo" title="Redo (Ctrl+Y)">↪️</button>
+  <span class="spacer"></span>
+  <select id="themeSel" aria-label="Theme"></select>
+  <button id="btnGuide">❓ Guide</button>
+  <button id="btnExport" class="primary">🎥 Export</button>
+</header>
+
+<main id="workspace">
+  <!-- LEFT: LAYERS -->
+  <aside id="left" class="panel">
+    <h3>Layers &amp; Parts</h3>
+    <button id="btnUpload" class="primary wide">+ Upload Image</button>
+    <input id="fileImg" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+    <ul id="layerList"></ul>
+    <div class="row"><button id="btnUp">↑ Up</button><button id="btnDown">↓ Down</button><button id="btnDelLayer">🗑️</button></div>
+    <h3>Starter Presets</h3>
+    <div class="row"><button data-preset="bob">Idle Bob</button><button data-preset="tilt">Head Tilt</button></div>
+    <p class="hint">Pick a layer, then click a preset.</p>
+  </aside>
+
+  <!-- CENTER: STAGE -->
+  <section id="center">
+    <div class="toolbar">
+      <button id="btnOnion" class="toggle">🧅 Onion Skin</button>
+      <button id="btnGrid" class="toggle on">⊞ Grid</button>
+      <button id="btnPivot" class="toggle" title="Unlock the pivot so you can drag or type it">📍 Edit Pivot</button>
+      <button id="btnZoomOut">−</button><button id="btnZoomReset" title="Reset view">100%</button><button id="btnZoomIn">+</button>
+      <span class="hint">Wheel = zoom · Shift+drag = pan</span>
+    </div>
+    <div id="stageWrap"><canvas id="stage" width="960" height="540"></canvas></div>
+  </section>
+
+  <!-- RIGHT: INSPECTOR -->
+  <aside id="right" class="panel">
+    <h3>Inspector</h3>
+    <p id="selName">Selected: —</p>
+    <div id="fields"></div>
+    <label class="hint"><input type="checkbox" id="pivAnim"> Animate pivot (this keyframe only)</label>
+    <label class="field">Parent <select id="parentSel"></select></label>
+    <label class="field">Easing <select id="easeSel" title="Curve of the motion from this key to the next"></select></label>
+    <button id="btnAddKey" class="primary wide">◆ Add Keyframe</button>
+    <button id="btnDelKey" class="wide">🗑️ Delete Keyframe</button>
+    <div class="row"><button id="btnCopy">Copy pose</button><button id="btnPaste">Paste pose</button></div>
+    <button id="btnSeam" class="wide" title="Copies the first pose to the end so the loop has no jump">♾️ Seamless loop</button>
+    <p class="hint">With keyframes on a layer, edits at the playhead create or update a key automatically.</p>
+  </aside>
+</main>
+
+<!-- BOTTOM: TIMELINE -->
+<footer id="timeline">
+  <div class="tl-head">
+    <button id="btnPlay" class="primary">▶️ Play</button><button id="btnStop">⏹️</button>
+    <button id="btnLoop" class="toggle on">🔁 Loop</button>
+    <input id="scrub" type="range" min="0" max="5" step="0.01" value="0">
+    <span id="timeLabel">0.00s / 5.00s</span>
+    <label>FPS <select id="fpsSel"><option>12</option><option selected>24</option><option>30</option></select></label>
+    <label>Length <input id="durIn" type="number" min="1" max="90" step="1" value="5">s</label>
+  </div>
+  <div id="tlScroll"><div id="tlInner"></div></div>
+</footer>
+
+<!-- GUIDE MODAL -->
+<dialog id="guideDlg"><h2>❓ Beginner Guide</h2>
+  <p><b>Layers</b> are the separate pieces of your character (head, arm, hair). Upload each as a transparent PNG. The top of the list sits in front.</p>
+  <p><b>Pivot</b> is the point a layer spins around. Set Pivot X/Y (0 to 1) near a neck, shoulder or wrist so parts swing naturally. Click 📍 Edit Pivot, then drag the red dot or type values; the image stays put. Pivots are locked otherwise, so they can’t move by accident.</p>
+  <p><b>Keyframes ◆</b> are saved poses. Add one at 0.0s, move the playhead to 1.0s, change Rotation or Position, and add another. The app fills the smooth motion (===) between them.</p>
+  <p><b>Parenting:</b> pick a Parent in the Inspector (hand → arm → torso). Moving or rotating the parent carries its children along, like a real skeleton.</p>
+  <p><b>Easing:</b> each keyframe has a curve for the motion to the next key: Smooth, Linear, Bounce, Hold… Drag a ◆ in the timeline to retime it. Arrow keys step frames; K adds a key.</p>
+  <p><b>Tip:</b> try a preset first, then press Play.</p>
+  <form method="dialog"><button class="primary">Got it</button></form></dialog>
+
+<!-- EXPORT MODAL -->
+<dialog id="exportDlg"><h2>🎥 Export &amp; Beginner Tips</h2>
+  <p>Set a keyframe at 0.0s, move to 1.0s, change a value, add another. Tweening fills the rest.</p>
+  <label>Clip length <input id="expLen" type="number" min="1" max="90" value="5">s (up to 90s)</label>
+  <div><label><input type="radio" name="fmt" value="webm" checked> WebM Video</label>
+       <label><input type="radio" name="fmt" value="json"> Project JSON Backup</label></div>
+  <p id="expStatus" class="hint" role="status"></p>
+  <progress id="expBar" max="1" value="0" hidden></progress>
+  <div class="row"><button id="expClose">Close</button><button id="expStart" class="primary">🎬 Start Recording</button></div></dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
