@@ -123,9 +123,17 @@ $('saveBrowser').onclick = async () => {
 $('saveDevice').onclick = () => openExport();
 $('btnLoad').onclick = () => $('fileLoad').click();
 $('fileLoad').onchange = async e => {
-  try { await setProject(JSON.parse(await e.target.files[0].text())); } catch { alert('That file is not a valid Gacha Animator project.'); }
-  e.target.value = ''
-  try { await setProject(JSON.parse(await e.target.files[0].text())); S.projectId = null; } catch { ... };
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    await setProject(JSON.parse(await file.text()));
+    S.projectId = null;
+  } catch {
+    alert('That file is not a valid Gacha Animator project.');
+  }
+
+  e.target.value = '';
 };
 $('btnPivot').onclick = e => { S.pivotMode = !S.pivotMode; e.target.classList.toggle('on', S.pivotMode); $('stage').style.cursor = S.pivotMode ? 'crosshair' : ''; emit(); };
 $('pivAnim').onchange = e => S.pivotAnim = e.target.checked;
