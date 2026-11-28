@@ -56,3 +56,23 @@ dialog::backdrop{background:#0008}
 .tl-span.hold{opacity:.15}
 #layerList input{width:100%;padding:1px 4px}
 .field select{width:120px}
+
+[hidden] { display: none !important; }
+#editorView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#homeView { flex: 1; overflow: auto; }
+.home-top { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.home-body { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.home-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.home-tools h2 { margin: 0; flex: 1; }
+.home-tools input { min-width: 220px; }
+#homeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.card img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #fff; border-radius: 8px; }
+.card h4 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .row { flex-wrap: wrap; } .card .row button { flex: 1; }
+.card.new { align-items: center; justify-content: center; min-height: 200px; border-style: dashed; cursor: pointer; font-size: 16px; }
+.dd { position: relative; }
+.dd-menu { position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 4px; min-width: 240px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 6px 20px #0004; }
+.dd-menu button { text-align: left; border: 0; background: none; }
+.dd-menu button:hover { background: var(--panel2); }
