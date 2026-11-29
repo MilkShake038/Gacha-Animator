@@ -35,6 +35,7 @@ button.primary,button.toggle.on{background:var(--accent);color:var(--onaccent);b
 .field input{width:90px}
 
 #timeline{background:var(--panel);border-top:1px solid var(--border);height:var(--tl-h,220px);display:flex;flex-direction:column}
+ .tl-head{display:flex;gap:8px;align-items:center;padding:6px 10px;flex-wrap:wrap}
 #scrub{flex:1;min-width:120px;padding:0}
 #durIn{width:60px}
 #tlScroll{flex:1;overflow:auto;border-top:1px solid var(--border)}
