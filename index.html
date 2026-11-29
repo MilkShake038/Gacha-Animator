@@ -45,47 +45,61 @@
 </header>
 
 <main id="workspace">
-  <!-- LEFT: LAYERS -->
-  <aside id="left" class="panel">
-    <h3>Layers &amp; Parts</h3>
-    <button id="btnUpload" class="primary wide">+ Upload Image</button>
-    <input id="fileImg" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
-    <ul id="layerList"></ul>
-    <div class="row"><button id="btnUp">↑ Up</button><button id="btnDown">↓ Down</button><button id="btnDelLayer">🗑️</button></div>
-    <h3>Starter Presets</h3>
-    <div class="row"><button data-preset="bob">Idle Bob</button><button data-preset="tilt">Head Tilt</button></div>
-    <p class="hint">Pick a layer, then click a preset.</p>
+  <!-- SIDE PANEL: layers + every edit tool, in folders -->
+  <aside id="side" class="panel">
+    <details open><summary>🧩 Layers &amp; Parts</summary>
+      <button id="btnUpload" class="primary wide">+ Upload Image</button>
+      <input id="fileImg" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+      <ul id="layerList"></ul>
+      <div class="row"><button id="btnUp">↑ Up</button><button id="btnDown">↓ Down</button><button id="btnDelLayer">🗑️</button></div>
+    </details>
+
+    <p id="selName" class="selname">Selected: —</p>
+    <div id="fields"></div>   <!-- Position / Rotation / Size / Opacity / Pivot folders are built by main.js -->
+
+    <details><summary>🦴 Rig (parent)</summary>
+      <label class="field">Parent <select id="parentSel"></select></label>
+      <p class="hint">A child moves, rotates and scales with its parent.</p>
+    </details>
+
+    <details open><summary>◆ Keyframes &amp; Easing</summary>
+      <div class="row"><select id="easeSel" title="Curve of the motion from this key to the next"></select><canvas id="easePrev" width="80" height="40"></canvas></div>
+      <div class="row"><button id="btnPrevKey" title="Previous key ( , )">◀ ◆</button><button id="btnAddKey" class="primary">◆ Add</button><button id="btnNextKey" title="Next key ( . )">◆ ▶</button></div>
+      <div class="row"><button id="btnDelKey">🗑️ Delete</button><button id="btnCopy">Copy pose</button><button id="btnPaste">Paste pose</button></div>
+      <p class="hint">With keyframes on a layer, edits at the playhead create or update a key automatically.</p>
+    </details>
+
+    <details><summary>🪄 Tween tools</summary>
+      <button id="btnEaseAll" class="wide">Apply this easing to all keys</button>
+      <div class="row"><button id="btnNudgeL" title="Move all keys 1 frame earlier">⏪ Nudge −1f</button><button id="btnNudgeR" title="Move all keys 1 frame later">Nudge +1f ⏩</button></div>
+      <div class="row"><button id="btnPing" title="A → B → A">🏓 Ping-pong</button><button id="btnRev">↩️ Reverse</button></div>
+      <button id="btnSeam" class="wide" title="Copies the first pose to the end so the loop has no jump">♾️ Seamless loop</button>
+    </details>
+
+    <details><summary>✨ Starter presets</summary>
+      <div class="row"><button data-preset="bob">Idle Bob</button><button data-preset="tilt">Head Tilt</button></div>
+      <p class="hint">Pick a layer, then click a preset.</p>
+    </details>
   </aside>
 
-  <!-- CENTER: STAGE -->
+  <div class="split" data-var="--side-w" data-axis="x" data-dir="1" title="Drag to resize · double-click to reset"></div>
+
+  <!-- CENTER STAGE -->
   <section id="center">
     <div class="toolbar">
+      <button id="btnSide" title="Hide/show the editing panel">◧</button>
       <button id="btnOnion" class="toggle">🧅 Onion Skin</button>
       <button id="btnGrid" class="toggle on">⊞ Grid</button>
       <button id="btnPivot" class="toggle" title="Unlock the pivot so you can drag or type it">📍 Edit Pivot</button>
+      <button id="btnPath" class="toggle" title="Show the selected layer's motion path">〰️ Path</button>
       <button id="btnZoomOut">−</button><button id="btnZoomReset" title="Reset view">100%</button><button id="btnZoomIn">+</button>
       <span class="hint">Wheel = zoom · Shift+drag = pan</span>
     </div>
     <div id="stageWrap"><canvas id="stage" width="960" height="540"></canvas></div>
   </section>
-
-  <!-- RIGHT: INSPECTOR -->
-  <aside id="right" class="panel">
-    <h3>Inspector</h3>
-    <p id="selName">Selected: —</p>
-    <div id="fields"></div>
-    <label class="hint"><input type="checkbox" id="pivAnim"> Animate pivot (this keyframe only)</label>
-    <label class="field">Parent <select id="parentSel"></select></label>
-    <label class="field">Easing <select id="easeSel" title="Curve of the motion from this key to the next"></select></label>
-    <button id="btnAddKey" class="primary wide">◆ Add Keyframe</button>
-    <button id="btnDelKey" class="wide">🗑️ Delete Keyframe</button>
-    <div class="row"><button id="btnCopy">Copy pose</button><button id="btnPaste">Paste pose</button></div>
-    <button id="btnSeam" class="wide" title="Copies the first pose to the end so the loop has no jump">♾️ Seamless loop</button>
-    <p class="hint">With keyframes on a layer, edits at the playhead create or update a key automatically.</p>
-  </aside>
 </main>
-
 <!-- BOTTOM: TIMELINE -->
+<div class="split h" data-var="--tl-h" data-axis="y" data-dir="-1" title="Drag to resize · double-click to reset"></div>
 <footer id="timeline">
   <div class="tl-head">
     <button id="btnPlay" class="primary">▶️ Play</button><button id="btnStop">⏹️</button>
@@ -94,6 +108,8 @@
     <span id="timeLabel">0.00s / 5.00s</span>
     <label>FPS <select id="fpsSel"><option>12</option><option selected>24</option><option>30</option></select></label>
     <label>Length <input id="durIn" type="number" min="1" max="90" step="1" value="5">s</label>
+    <label>Speed <select id="speedSel"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <label>Zoom <input id="tlZoom" type="range" min="30" max="240" value="80"></label>
   </div>
   <div id="tlScroll"><div id="tlInner"></div></div>
 </footer>
