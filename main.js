@@ -140,7 +140,7 @@ $('fileLoad').onchange = async e => {
 
   try {
     await setProject(JSON.parse(await file.text()));
-    S.projectId = null;
+    S.projectId = null; await saveToBrowser();   // gives it an id so it appears on the homepage
   } catch {
     alert('That file is not a valid Gacha Animator project.');
   }
