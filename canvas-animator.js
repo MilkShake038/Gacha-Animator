@@ -33,6 +33,14 @@ function render() {
   ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--stage'); ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(v.zoom, 0, 0, v.zoom, v.x, v.y);
   drawScene(ctx, S.time, { onion: S.onion, grid: S.grid });
+  if (S.path && selected()) {                             // dashed motion path + dots at each keyframe
+    const pl = selected(), N = Math.ceil(S.project.duration * S.project.fps), org = t => worldMatrix(pl, t).transformPoint(new DOMPoint(0, 0));
+    ctx.save(); ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 1.5 / v.zoom; ctx.setLineDash([6 / v.zoom, 4 / v.zoom]); ctx.beginPath();
+    for (let i = 0; i <= N; i++) { const o = org(i / S.project.fps); i ? ctx.lineTo(o.x, o.y) : ctx.moveTo(o.x, o.y); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#4f6df5';
+    pl.keys.forEach(k => { const o = org(k.t); ctx.beginPath(); ctx.arc(o.x, o.y, 4 / v.zoom, 0, 7); ctx.fill(); });
+    ctx.restore();
+  }
   const l = selected();                                  // selection box + pivot marker
   if (l && images[l.id] && isVisible(l)) {
     const m = worldMatrix(l, S.time), p = getPose(l, S.time), img = images[l.id];
