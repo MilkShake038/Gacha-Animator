@@ -18,11 +18,11 @@ button.primary,button.toggle.on{background:var(--accent);color:var(--onaccent);b
 
 #topbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
 #projName{min-width:150px}
-#workspace{flex:1;display:grid;grid-template-columns:230px 1fr 230px;min-height:0}
+#workspace{flex:1;display:grid;grid-template-columns:var(--side-w,300px) 6px 1fr;min-height:0}
 .panel{background:var(--panel);padding:10px;overflow:auto;border-right:1px solid var(--border)}
 #right{border-right:0;border-left:1px solid var(--border)}
 .panel h3{margin:6px 0}
-#layerList{list-style:none;padding:0;margin:8px 0;max-height:42vh;overflow:auto}
+#layerList{list-style:none;padding:0;margin:8px 0;max-height:24vh;overflow:auto}
 #layerList li{display:flex;gap:4px;align-items:center;padding:3px 4px;border-radius:6px;cursor:pointer}
 #layerList li.sel{background:var(--accent);color:var(--onaccent)}
 #layerList li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -34,8 +34,7 @@ button.primary,button.toggle.on{background:var(--accent);color:var(--onaccent);b
 .field{display:flex;justify-content:space-between;align-items:center;margin:5px 0}
 .field input{width:90px}
 
-#timeline{background:var(--panel);border-top:1px solid var(--border);height:200px;display:flex;flex-direction:column}
-.tl-head{display:flex;gap:8px;align-items:center;padding:6px 10px;flex-wrap:wrap}
+#timeline{background:var(--panel);border-top:1px solid var(--border);height:var(--tl-h,220px);display:flex;flex-direction:column}
 #scrub{flex:1;min-width:120px;padding:0}
 #durIn{width:60px}
 #tlScroll{flex:1;overflow:auto;border-top:1px solid var(--border)}
@@ -52,7 +51,7 @@ button.primary,button.toggle.on{background:var(--accent);color:var(--onaccent);b
 
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;max-width:480px;padding:18px}
 dialog::backdrop{background:#0008}
-@media(max-width:800px){#workspace{grid-template-columns:1fr}.panel{max-height:30vh}}
+@media(max-width:800px){#workspace{grid-template-columns:1fr}.panel{max-height:34vh}.split:not(.h){display:none}}
 .tl-span.hold{opacity:.15}
 #layerList input{width:100%;padding:1px 4px}
 .field select{width:120px}
@@ -76,3 +75,23 @@ dialog::backdrop{background:#0008}
   border: 1px solid var(--border); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 6px 20px #0004; }
 .dd-menu button { text-align: left; border: 0; background: none; }
 .dd-menu button:hover { background: var(--panel2); }
+
+/* splitters */
+.split{background:var(--border);cursor:col-resize;touch-action:none;transition:background .15s}
+.split:hover{background:var(--accent)}
+.split.h{height:6px;cursor:row-resize;flex:none}
+#workspace.side-off{grid-template-columns:0 0 1fr}
+#workspace.side-off #side{visibility:hidden;padding:0;border:0}
+#workspace.side-off .split{pointer-events:none}
+/* folders */
+.row{flex-wrap:wrap}
+#side details{border:1px solid var(--border);border-radius:8px;margin:6px 0;padding:4px 8px}
+#side summary{cursor:pointer;font-weight:600;padding:3px 0}
+.selname{font-weight:600;margin:8px 0 2px}
+.srow{display:grid;grid-template-columns:62px 1fr 64px;gap:6px;align-items:center;margin:4px 0}
+.srow input[type=range]{padding:0;width:100%;accent-color:var(--accent)}
+.srow input[type=number]{width:64px;padding:3px 4px}
+#easeSel{flex:1;min-width:0}
+#easePrev{background:var(--panel2);border:1px solid var(--border);border-radius:6px}
+.tl-head input[type=range]{padding:0;accent-color:var(--accent)}
+#tlZoom{width:90px}
