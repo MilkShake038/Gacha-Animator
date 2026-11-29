@@ -23,10 +23,15 @@ const PROPS = ['x', 'y', 'rotation', 'scale', 'opacity', 'px', 'py'];   // px/py
 // Easing curves: each keyframe stores the curve used for the motion FROM it TO the next key.
 const bounce = u => { const n = 7.5625, d = 2.75;
   return u < 1 / d ? n * u * u : u < 2 / d ? n * (u -= 1.5 / d) * u + .75 : u < 2.5 / d ? n * (u -= 2.25 / d) * u + .9375 : n * (u -= 2.625 / d) * u + .984375; };
+const elastic = u => u === 0 || u === 1 ? u : Math.pow(2, -10 * u) * Math.sin((u * 10 - .75) * (2 * Math.PI / 3)) + 1;
 export const EASES = { smooth: u => u * u * (3 - 2 * u), linear: u => u, in: u => u * u, out: u => 1 - (1 - u) * (1 - u),
-  back: u => { const c = 1.70158; u -= 1; return u * u * ((c + 1) * u + c) + 1; }, bounce, hold: () => 0 };
-export const EASE_LIST = [['smooth','Smooth'],['linear','Linear'],['in','Ease in'],['out','Ease out'],['back','Overshoot'],['bounce','Bounce'],['hold','Hold (step)']];
-
+  sine: u => -(Math.cos(Math.PI * u) - 1) / 2,
+  cubic: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+  back: u => { const c = 1.70158; u -= 1; return u * u * ((c + 1) * u + c) + 1; },
+  anticipate: u => { const c = 1.70158; return u * u * ((c + 1) * u - c); },     // pulls back, then goes
+  elastic, bounce, hold: () => 0 };
+export const EASE_LIST = [['smooth','Smooth'],['linear','Linear'],['in','Ease in'],['out','Ease out'],['sine','Sine in-out'],
+  ['cubic','Strong in-out'],['back','Overshoot'],['anticipate','Anticipate'],['elastic','Elastic'],['bounce','Bounce'],['hold','Hold (step)']];
 /** Pose of a layer at time t: tween between the two surrounding keyframes. */
 export function getPose(l, t) {
   const k = l.keys;
