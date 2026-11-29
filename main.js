@@ -88,7 +88,7 @@ $('fields').addEventListener('input', e => {
 $('easeSel').innerHTML = EASE_LIST.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
 function renderInspector() {
   const l = selected(); $('selName').textContent = 'Selected: ' + (l ? l.name : '—');
-  document.querySelectorAll('#fields input').forEach(i => {
+  document.querySelectorAll('#fields input[data-k]').forEach(i => {
     i.disabled = !l || (/^p[xy]$/.test(i.dataset.k) && !S.pivotMode);   // pivot fields stay locked until Edit Pivot is on
     if (!l || document.activeElement === i) return;
     const k = i.dataset.k, p = getPose(l, S.time);
