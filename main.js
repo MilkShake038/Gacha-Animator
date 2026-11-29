@@ -1,4 +1,6 @@
 // MAIN: wires the UI (layers panel, inspector, modals, themes) to the state and the other modules.
+import { initLayout } from './layout.js';
+import { initTweenTools } from './tween-tools.js';
 import { S, THEMES, images, uid, selected, onChange, onTime, emit, snapshot, undo, redo, setProject, setProp, addKey, delKey, getPose, keyAt, movePivot, isVisible, setParent, depth, EASE_LIST } from './state.js';
 import './canvas-animator.js';
 import { zoomAt, resetView } from './canvas-animator.js';
@@ -61,12 +63,22 @@ $('btnDelLayer').onclick = () => {
 };
 
 // ---- Inspector ----
-const FIELDS = [['x', 'Position X', 1, 'p'], ['y', 'Position Y', 1, 'p'], ['rotation', 'Rotation °', 1, 'p'], ['scale', 'Scale', .05, 'p'],
-  ['opacity', 'Opacity %', 1, 'p'], ['px', 'Pivot X', .05, 'l'], ['py', 'Pivot Y', .05, 'l']];
-$('fields').innerHTML = FIELDS.map(([k, n, st]) => `<label class="field">${n}<input type="number" data-k="${k}" step="${st}"></label>`).join('');
+// Each folder = a heading + slider/number pairs. Both inputs share data-k, so one handler serves them all.
+const GROUPS = [
+  ['📍 Position', [['x', 'X', 0, 960, 1], ['y', 'Y', 0, 540, 1]], ''],
+  ['🔄 Rotation', [['rotation', 'Angle °', -180, 180, 1]], ''],
+  ['📏 Size', [['scale', 'Scale', 0.05, 4, 0.01]], ''],
+  ['👻 Opacity', [['opacity', 'Opacity %', 0, 100, 1]], ''],
+  ['⚓ Pivot', [['px', 'Pivot X', -0.5, 1.5, 0.01], ['py', 'Pivot Y', -0.5, 1.5, 0.01]],
+    '<label class="hint"><input type="checkbox" id="pivAnim"> Animate pivot (this keyframe only)</label><p class="hint">Unlock with 📍 Edit Pivot above the stage.</p>']
+];
+$('fields').innerHTML = GROUPS.map(([title, rows, extra], gi) => `<details ${gi < 3 ? 'open' : ''}><summary>${title}</summary>` +
+  rows.map(([k, n, min, max, st]) => `<div class="srow"><span>${n}</span>` +
+    `<input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}">` +
+    `<input type="number" data-k="${k}" step="${st}"></div>`).join('') + extra + '</details>').join('');
 $('fields').addEventListener('focusin', snapshot);
 $('fields').addEventListener('input', e => {
-  const l = selected(), k = e.target.dataset.k; if (!l || e.target.value === '') return;
+  const l = selected(), k = e.target.dataset.k; if (!l || !k || e.target.value === '') return;
   let v = +e.target.value;
   if (k === 'opacity') setProp(l, k, v / 100);
   else if (k === 'px' || k === 'py') { const p = getPose(l, S.time); movePivot(l, k === 'px' ? v : p.px, k === 'py' ? v : p.py, !S.pivotAnim); }
@@ -173,3 +185,4 @@ addEventListener('keydown', e => {
 
 initTimeline(); setTheme(saved);
 initHome({ openExport });
+initLayout(); initTweenTools();
