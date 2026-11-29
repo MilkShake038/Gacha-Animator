@@ -1,7 +1,7 @@
 // TIMELINE: playback clock, scrubber and the keyframe diamonds (◆) with tween bars (===).
 import { S, emit, emitTime, onChange, onTime, snapshot } from './state.js';
 
-const PPS = 80;                                          // pixels per second
+let PPS = 80;                                          // pixels per second
 const $ = id => document.getElementById(id);
 let last = 0, kd = null;                                 // kd = keyframe currently being dragged
 
@@ -10,7 +10,7 @@ export function seek(t) {
   S.time = Math.max(0, Math.min(d, Math.round(t * S.project.fps) / S.project.fps)); emitTime();
 }
 export function play() {
-  if (S.time >= S.project.duration) S.time = 0;
+  if S.time += (now - last) / 1000 * (S.speed || 1); last = now;
   S.playing = true; last = performance.now(); $('btnPlay').textContent = '⏸️ Pause'; requestAnimationFrame(tick);
 }
 export function pause() { S.playing = false; $('btnPlay').textContent = '▶️ Play'; }
@@ -64,6 +64,7 @@ export function initTimeline() {
     }
     seek(e.target.dataset.t ? +e.target.dataset.t : (e.clientX - r.left - 110) / PPS);
   });
+  $('tlZoom').oninput = e => { PPS = +e.target.value; renderTracks(); };   // zoom the time ruler
 }
 
 addEventListener('pointermove', e => {
