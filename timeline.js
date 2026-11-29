@@ -10,7 +10,7 @@ export function seek(t) {
   S.time = Math.max(0, Math.min(d, Math.round(t * S.project.fps) / S.project.fps)); emitTime();
 }
 export function play() {
-  if S.time += (now - last) / 1000 * (S.speed || 1); last = now;
+  if (S.time >= S.project.duration) S.time = 0;
   S.playing = true; last = performance.now(); $('btnPlay').textContent = '⏸️ Pause'; requestAnimationFrame(tick);
 }
 export function pause() { S.playing = false; $('btnPlay').textContent = '▶️ Play'; }
@@ -18,7 +18,7 @@ export function stop() { pause(); seek(0); }
 
 function tick(now) {
   if (!S.playing) return;
-  S.time += (now - last) / 1000; last = now;
+   S.time += (now - last) / 1000 * (S.speed || 1); last = now;
   if (S.time >= S.project.duration) { if (S.project.loop) S.time %= S.project.duration; else { S.time = S.project.duration; pause(); } }
   emitTime(); requestAnimationFrame(tick);
 }
